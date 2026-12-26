@@ -909,10 +909,59 @@ textarea.pf-input{max-width:100%}
   .fixedbar{flex-direction:column}
   .hero img{aspect-ratio:4/3;max-height:none}
 }
+
+/* ---- 首次进入：整页填信息，提交后再进主框架 ---- */
+body.is-onboarding .sidenav{display:none}
+body.is-onboarding .shell{display:block;max-width:820px;margin:0 auto;padding:0 24px 72px}
+body.is-onboarding .sitebar{border-bottom:none;background:transparent}
+body.is-onboarding .stage{padding:0}
+body.is-onboarding #page-profile{padding:44px 0 0;max-width:100%}
+body.is-onboarding #page-profile .pf-head h1{font-size:34px;max-width:26ch}
+body.is-onboarding #page-profile .pf-head p{max-width:56ch}
+body.is-onboarding #page-profile .pf-input{max-width:520px}
+body.is-onboarding #page-profile .btn{max-width:320px}
+.pf-backwrap{padding:16px 0 0}
+.pf-back{font-family:inherit;font-size:13.5px;font-weight:700;color:var(--green-deep);background:none;border:none;padding:0;cursor:pointer;text-decoration:underline}
+@media (max-width:980px){
+  body.is-onboarding .shell{padding:0 18px 56px}
+  body.is-onboarding #page-profile{padding:26px 0 0}
+  body.is-onboarding #page-profile .pf-head h1{font-size:26px}
+  body.is-onboarding #page-profile .pf-input,body.is-onboarding #page-profile .btn{max-width:100%}
+}
+
+/* ---- 进入另一个界面的转场（克制的淡入 + 上移） ---- */
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes navIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+@keyframes barGrow{from{height:0}to{height:15px}}
+
+@keyframes pgZoom{from{opacity:.45;transform:scale(.965)}to{opacity:1;transform:none}}
+/* 板块点击：弹起 + 波纹 */
+.entry{position:relative;overflow:hidden;transition:transform .16s cubic-bezier(.2,.7,.3,1),background-color .16s ease}
+.entry.tap-up{transform:translateY(-4px) scale(1.008);background-color:#FBFAF6}
+.entry::after{content:"";position:absolute;left:26px;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;
+  border:1.5px solid var(--green);border-radius:50%;opacity:0;pointer-events:none}
+.entry.tap-up::after{animation:entryRipple .46s ease-out}
+@keyframes entryRipple{0%{opacity:.55;transform:scale(.35)}70%{opacity:.18}100%{opacity:0;transform:scale(8)}}
+.page.active{animation:pgZoom .3s cubic-bezier(.2,.7,.3,1) backwards}
+.page.active > *{animation:pgIn .3s cubic-bezier(.22,.68,.3,1) backwards}
+.page.active > *:nth-child(1){animation-delay:.02s}
+.page.active > *:nth-child(2){animation-delay:.045s}
+.page.active > *:nth-child(3){animation-delay:.07s}
+.page.active > *:nth-child(4){animation-delay:.095s}
+.page.active > *:nth-child(5){animation-delay:.12s}
+.page.active > *:nth-child(6){animation-delay:.145s}
+.sidenav{animation:navIn .24s ease backwards}
+.sidenav .tab.active::before{animation:barGrow .22s ease backwards}
+.sidenav .tab:active{background:var(--green-soft)}
+@media (prefers-reduced-motion: reduce){
+  .page.active,.page.active > *,.sidenav,.sidenav .tab.active::before{animation:none}
+  .entry.tap-up{transform:none}
+  .entry.tap-up::after{animation:none}
+}
 </style>
 
 </head>
-<body>
+<body class="is-onboarding">
 <div class="site">
   <header class="sitebar">
     <div class="brand"><b>药明白</b><em>说明书适老化助手 · 网页版</em></div>
@@ -945,6 +994,7 @@ textarea.pf-input{max-width:100%}
           <span style="width:40px"></span>
         </div>
 
+        <div class="pf-backwrap" id="pfBackWrap" hidden><button type="button" class="pf-back" onclick="go('page-home','tab')">返回主页</button></div>
         <div class="pf-head">
           <h1>把说明书排成适合您的样子</h1>
           <p>回答几个问题就好，点一下就行，不用打字。信息只存在这台手机里，随时能改。</p>
@@ -1077,7 +1127,7 @@ width="1024" height="768"
         <div class="spacer"></div>
 
 <div class="entry-list">
-          <button class="entry card" id="entryLeaflet" onclick="go('page-scan')">
+          <button class="entry card" id="entryLeaflet" onclick="entryTap(this,'page-scan')">
             <span class="ei green">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5A2.5 2.5 0 0 1 18.5 21H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M3 12h18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity=".45"/></svg>
             </span>
@@ -1088,7 +1138,7 @@ width="1024" height="768"
             <svg class="arrow" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
 
-          <button class="entry card" id="entryListE" onclick="go('page-list')">
+          <button class="entry card" id="entryListE" onclick="entryTap(this,'page-list')">
             <span class="ei orange">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.6" stroke="currentColor" stroke-width="1.9"/><path d="M8 8h8M8 12h8M8 16h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
             </span>
@@ -1099,7 +1149,7 @@ width="1024" height="768"
 <svg class="arrow" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
 
-          <button class="entry card" id="entryFood" onclick="go('page-food')">
+          <button class="entry card" id="entryFood" onclick="entryTap(this,'page-food')">
             <span class="ei orange">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 7.5h11v5.6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4V7.5Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M16 8.6h1.5a2.3 2.3 0 0 1 0 4.6H16" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><path d="M4 20.4h13" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
             </span>
@@ -1110,7 +1160,7 @@ width="1024" height="768"
             <svg class="arrow" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
 
-          <button class="entry card" id="entryGame" onclick="go('page-game')">
+          <button class="entry card" id="entryGame" onclick="entryTap(this,'page-game')">
             <span class="ei orange">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="4.4" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>
             </span>
@@ -1121,7 +1171,7 @@ width="1024" height="768"
             <svg class="arrow" width="8" height="14" viewBox="0 0 8 14" fill="none" aria-hidden="true"><path d="M1 1l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </button>
 
-          <button class="entry card" id="entryRemind" onclick="go('page-remind')">
+          <button class="entry card" id="entryRemind" onclick="entryTap(this,'page-remind')">
             <span class="ei green">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4a6 6 0 0 0-6 6v4.2l-1.6 2.6h15.2L18 14.2V10a6 6 0 0 0-6-6Z" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/><path d="M9.8 19.6a2.4 2.4 0 0 0 4.4 0" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
             </span>
@@ -1668,6 +1718,7 @@ width="1024" height="768"
     if(id !== cur) stack.push(id);
     pages().forEach(function(p){ p.classList.toggle('active', p.id === id); });
 el.scrollTop = 0;
+    if (window.scrollY) window.scrollTo(0, 0);
     syncTabs(id);
     if(mode === 'tab'){ stack = [id]; }
   }
@@ -1681,7 +1732,14 @@ el.scrollTop = 0;
   }
   window.back = back;
 
+function syncOnboard(id){
+  var on = id === 'page-profile';
+  document.body.classList.toggle('is-onboarding', on);
+  var w = document.getElementById('pfBackWrap');
+  if (w) w.hidden = !(on && profile.filled);
+}
 function syncTabs(id){
+  syncOnboard(id);
     document.querySelectorAll('.tab').forEach(function(t){
       t.classList.toggle('active', t.getAttribute('data-tab') === id);
     });
@@ -2504,6 +2562,19 @@ function isFertileFemale(){
       setTimeout(function(){ card.classList.remove('shake-card'); }, 320);
     }
   }
+
+  window.entryTap = function(el, id){
+    if (!el || el.dataset.busy) return;
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    el.dataset.busy = '1';
+    if (reduce){ delete el.dataset.busy; go(id); return; }
+    el.classList.add('tap-up');
+    setTimeout(function(){
+      el.classList.remove('tap-up');
+      delete el.dataset.busy;
+      go(id);
+    }, 210);
+  };
 
   window.nextGame = function(){
     if (!GAME.fb) return;
